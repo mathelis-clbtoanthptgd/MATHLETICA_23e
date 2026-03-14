@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>River Crossing: The 21-Minute Escape</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+  * { font-family: 'Montserrat', sans-serif; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+
+  @keyframes glowPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px #fbbf24) drop-shadow(0 0 20px #f59e0b); }
+    50% { filter: drop-shadow(0 0 16px #fbbf24) drop-shadow(0 0 35px #f59e0b); }
+  }
+  .torch-glow { animation: glowPulse 1.5s ease-in-out infinite; }
+
+  @keyframes waterFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .water-flow {
+    background: linear-gradient(90deg, #0c4a6e, #0369a1, #0284c7, #0ea5e9, #0284c7, #0369a1, #0c4a6e);
+    background-size: 200% 100%;
+    animation: waterFlow 4s linear infinite;
+  }
+
+  @keyframes boatMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(var(--boat-travel)); }
+  }
+  .boat-moving { animation: boatMove 1.2s ease-in-out forwards; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeSlideUp 0.5s ease-out forwards; }
+  .fade-up-d1 { animation-delay: 0.1s; opacity: 0; }
+  .fade-up-d2 { animation-delay: 0.2s; opacity: 0; }
+  .fade-up-d3 { animation-delay: 0.3s; opacity: 0; }
+  .fade-up-d4 { animation-delay: 0.4s; opacity: 0; }
+
+  @keyframes starBurst {
+    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+    50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+    100% { transform: scale(1) rotate(360deg); opacity: 1; }
+  }
+  .star-burst { animation: starBurst 0.6s ease-out forwards; }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .shimmer-text {
+    background: linear-gradient(90deg, #fbbf24, #fff, #fbbf24, #fff, #fbbf24);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .person-token {
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    user-select: none;
+  }
+  .person-token:hover { transform: scale(1.12); }
+  .person-token.selected {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 10px #fbbf24);
+  }
+  .person-token.on-boat { opacity: 0.5; pointer-events: none; }
+
+  .btn-action {
+    min-height: 48px;
+    min-width: 48px;
+    border-radius: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  .btn-action:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+  .btn-action:active:not(:disabled) { transform: translateY(0); }
+  .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .bridge-plank {
+    width: 100%;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, #78350f 0px, #78350f 18px, #451a03 18px, #451a03 20px);
+    border-radius: 2px;
+  }
+
+  .speed-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(0,0,0,0.4);
+    color: #fbbf24;
+  }
+
+  @keyframes confetti {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(400px) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    animation: confetti 2s ease-out forwards;
+  }
+
+  .toast-msg {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    padding: 10px 24px; border-radius: 12px;
+    font-weight: 600; font-size: 14px; z-index: 999;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast-msg.show { opacity: 1; }
+
+  .leaderboard-row {
+    transition: all 0.3s ease;
+  }
+  .leaderboard-row:hover {
+    background: rgba(251,191,36,0.1);
+  }
+</style>
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        night: { 900: '#0a0e1a', 800: '#111827', 700: '#1a2035' },
+        amber: { glow: '#fbbf24' }
+      }
+    }
+  }
+}
+</script>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #0a0e1a 0%, #111827 40%, #1a1a2e 100%);"><!-- SCREEN 1: LOGIN -->
+   <div id="screen-login" class="h-full w-full flex items-center justify-center p-4">
+    <div class="w-full max-w-md text-center fade-up">
+     <div class="mb-6">
+      <div class="text-6xl mb-4">
+       🛶
+      </div>
+      <h1 id="title-display" class="text-3xl md:text-4xl font-black text-amber-400 leading-tight mb-2" style="text-shadow: 0 0 30px rgba(251,191,36,0.3);">River Crossing</h1>
+      <p id="subtitle-display" class="text-lg text-amber-200/70 font-semibold">The 21-Minute Escape</p>
+     </div>
+<div class="bg-white/5 backdrop-blur rounded-2xl p-6 border border-white/10 fade-up fade-up-d2"><label for="player-name" class="block text-left text-amber-300/80 text-sm font-semibold mb-2">Nhập tên của bạn</label> <input id="player-name" type="text" maxlength="20" placeholder="Chiến binh vượt sông..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/30 text-lg font-semibold focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all"> <button id="btn-start" onclick="startGame()" disabled class="btn-action w-full mt-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-night-900 text-lg"> 🚀 Bắt Đầu </button>
+     </div><button onclick="showScreen('screen-leaderboard')" class="mt-4 text-amber-400/60 hover:text-amber-400 text-sm font-semibold transition-colors"> 🏆 Bảng Xếp Hạng </button>
+    </div>
+   </div><!-- SCREEN 2: TUTORIAL OVERLAY -->
+   <div id="screen-tutorial" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.85);">
+    <div class="w-full max-w-lg bg-gradient-to-b from-night-700 to-night-900 rounded-3xl p-6 border border-amber-400/30 shadow-2xl fade-up">
+     <div class="text-center mb-4">
+      <div class="text-4xl mb-2">
+       🔆
+      </div>
+      <h2 class="text-2xl font-black text-amber-400">Hướng Dẫn</h2>
+     </div>
+     <div class="space-y-3 text-white/80 text-sm leading-relaxed">
+      <div class="flex gap-3 items-start bg-white/5 rounded-xl p-3"><span class="text-xl">🎯</span>
+       <p>Giúp <strong class="text-amber-300">4 người</strong> qua cầu trong <strong class="text-amber-300">21 phút</strong>.</p>
+      </div>
+      <div class="flex gap-3 items-start bg-white/5 rounded-xl p-3"><span class="text-xl">👥</span>
+       <p>Mỗi lượt đi tối đa <strong class="text-amber-300">2 người</strong>. Phải mang theo <strong class="text-amber-300">ĐÈN LỒNG</strong>.</p>
+      </div>
+      <div class="flex gap-3 items-start bg-white/5 rounded-xl p-3"><span class="text-xl">⏱️</span>
+       <p>Tốc độ tính theo <strong class="text-amber-300">người chậm nhất</strong> trong lượt.</p>
+      </div>
+      <div class="flex gap-3 items-start bg-white/5 rounded-xl p-3"><span class="text-xl">💡</span>
+       <p><strong class="text-amber-300">Mẹo:</strong> Để tối ưu, hãy để 2 người nhanh nhất giúp đỡ những người chậm!</p>
+      </div>
+      <div class="flex gap-3 items-start bg-white/5 rounded-xl p-3"><span class="text-xl">🏃</span>
+       <div>
+        <p class="font-bold text-amber-300 mb-1">Tốc độ mỗi người:</p>
+        <div class="grid grid-cols-4 gap-2 text-center">
+         <div>
+          <span class="text-lg">🧑‍🦱</span><br><span class="text-amber-400 font-bold">1p</span>
+         </div>
+         <div>
+<span class="text-lg">👩</span><br><span class="text-amber-400 font-bold">2p</span>
+         </div>
+         <div>
+          <span class="text-lg">👴</span><br><span class="text-amber-400 font-bold">5p</span>
+         </div>
+         <div>
+          <span class="text-lg">👵</span><br><span class="text-amber-400 font-bold">10p</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><button onclick="closeTutorial()" class="btn-action w-full mt-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-night-900 text-lg"> ⚡ Sẵn Sàng! </button>
+    </div>
+   </div><!-- SCREEN 3: GAMEPLAY -->
+   <div id="screen-game" class="hidden h-full w-full flex flex-col"><!-- Top Bar -->
+    <header class="flex-shrink-0 flex items-center justify-between px-4 py-3 bg-black/30 border-b border-white/10">
+     <div class="flex items-center gap-2"><span class="text-amber-400 font-bold text-sm" id="player-label"></span>
+     </div>
+     <div class="flex items-center gap-2"><span class="text-2xl">⏱️</span> <span id="timer-display" class="text-2xl font-black text-white tabular-nums">17:00</span>
+     </div>
+     <div class="flex items-center gap-2 text-sm"><span class="text-white/60">Lượt:</span> <span id="move-count" class="text-amber-400 font-bold">0</span>
+     </div>
+    </header><!-- Game Area -->
+    <main class="flex-1 flex flex-col items-center justify-center p-3 gap-3 overflow-auto"><!-- Speed Reference -->
+     <div class="flex gap-3 flex-wrap justify-center">
+      <div class="flex items-center gap-1 bg-white/5 rounded-lg px-3 py-1.5 border border-white/10"><span>🧑‍🦱</span><span class="speed-badge">1p</span>
+      </div>
+      <div class="flex items-center gap-1 bg-white/5 rounded-lg px-3 py-1.5 border border-white/10"><span>👩</span><span class="speed-badge">2p</span>
+      </div>
+      <div class="flex items-center gap-1 bg-w
